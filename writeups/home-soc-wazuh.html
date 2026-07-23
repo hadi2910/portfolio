@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home SOC dengan Wazuh | Hadi Hasan Lubis</title>
+<meta name="description" content="Setup mini Security Operations Center pakai Wazuh di Kali Linux, lalu simulasi SSH brute-force ke diri sendiri buat uji deteksinya.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232dd4bf' d='M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="article-topbar">
+  <div class="container">
+    <a href="../index.html#projects" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Kembali ke Projects
+    </a>
+    <span class="article-tag-pill">Monitoring</span>
+  </div>
+</header>
+
+<main class="article-wrap">
+  <p class="article-eyebrow"><span class="bracket">[</span> Monitoring <span class="bracket">]</span></p>
+  <h1 class="article-title">Home SOC dengan Wazuh</h1>
+
+  <div class="article-meta">
+    <div class="meta-item"><span>Stack</span>Wazuh 4.9.0 (Docker single-node)</div>
+    <div class="meta-item"><span>Host</span>Kali Linux (manager + agent, satu mesin)</div>
+    <div class="meta-item"><span>Uji Deteksi</span>Simulasi SSH brute-force</div>
+    <div class="meta-item"><span>Status</span>248 alert terdeteksi</div>
+  </div>
+
+  <div class="article-body">
+
+    <div class="callout">
+      Ini home lab skala kecil — manager dan agent-nya jalan di mesin yang sama (Kali Linux
+      saya sendiri), bukan simulasi enterprise dengan banyak endpoint. Tapi prinsip kerjanya
+      sama: agent ngirim log ke manager, manager cocokin ke ruleset, terus naikin alert kalau
+      polanya mencurigakan. Yang saya buktikan di sini bukan "saya bisa install Wazuh", tapi
+      "saya ngerti gimana Wazuh sebenarnya mendeteksi sesuatu".
+    </div>
+
+    <h2>Setup</h2>
+    <p>
+      Deploy Wazuh pakai docker-compose single-node resmi (manager, indexer, dashboard jadi
+      satu stack). Sebelum jalan, ada satu prasyarat yang gampang kelewat: kernel parameter
+      <code>vm.max_map_count</code> harus dinaikin ke <code>262144</code>, soalnya indexer-nya
+      (OpenSearch) butuh itu buat memory-mapped file — kalau lupa, container-nya bakal
+      crash-loop terus tanpa pesan error yang jelas.
+    </p>
+    <p>
+      Setelah stack-nya jalan, saya install <strong>Wazuh agent</strong> versi yang sama
+      (4.9.0) di mesin yang sama, dikonfigurasi nunjuk ke manager di <code>127.0.0.1</code>.
+      Begitu agent servicenya jalan, dia langsung muncul di dashboard dengan status
+      <strong>Active</strong>.
+    </p>
+
+    <h2>Uji Deteksi: Simulasi SSH Brute-Force</h2>
+    <p>
+      Dashboard yang aktif tapi kosong nggak ngebuktiin apa-apa, jadi saya generate trafik yang
+      beneran mencurigakan: nyalain SSH server di mesin yang sama, terus coba login ke
+      <code>127.0.0.1</code> pakai password yang salah berkali-kali berturut-turut — persis
+      pola serangan brute-force paling dasar.
+    </p>
+
+    <div class="evidence-img-wrap">
+      <img src="../assets/wazuh-threat-hunting-sshd.png" alt="Wazuh Threat Hunting dashboard menampilkan 248 hits alert sshd authentication failed">
+    </div>
+    <p class="evidence-caption">Screenshot asli — dashboard Threat Hunting Wazuh, 248 hits dalam rentang pengujian.</p>
+
+    <p>
+      Total <strong>248 hits</strong> tercatat dalam rentang pengujian. Yang paling menarik
+      bukan jumlahnya, tapi <strong>rule 2502</strong> — begitu Wazuh ngedeteksi beberapa
+      <code>sshd: authentication failed</code> (level 5) muncul berturut-turut dari sumber yang
+      sama, dia otomatis ngerelasi-in itu jadi satu alert baru dengan severity lebih tinggi,
+      <strong>level 10</strong>: <em>"User missed the password more than once"</em>. Itu
+      correlation rule, bukan cuma logging mentah — Wazuh nggak nunggu saya yang nyimpulin
+      "ini kayaknya brute-force", dia yang nyimpulin sendiri dari pola log-nya.
+    </p>
+
+    <h2>Kenapa Ini Penting</h2>
+    <p>
+      Bedanya "punya SIEM" sama "punya SIEM yang alert-nya bisa dipercaya" ada di sini: kalau
+      cuma pasang tool dan nggak pernah diuji, kita nggak bakal tau apakah rule detection-nya
+      beneran jalan atau cuma keliatan jalan di dashboard. Dengan nge-generate serangan sendiri
+      dan liat responsnya real-time, saya jadi ngerti persis level severity mana yang muncul
+      buat pola serangan apa — dan itu modal penting kalau nanti harus bikin alert rule custom
+      atau nge-tuning supaya nggak kebanyakan false positive.
+    </p>
+
+    <h2>Batasan</h2>
+    <p>
+      Manager dan agent jalan di satu mesin yang sama, jadi ini belum simulasi topologi jaringan
+      enterprise beneran (banyak endpoint, segmentasi jaringan, dsb). Uji deteksinya juga baru
+      satu skenario (SSH brute-force) — belum nyoba skenario lain kayak file integrity
+      monitoring atau malware detection. Itu jadi langkah lanjutan yang masih bisa dikembangkan
+      dari lab ini.
+    </p>
+
+  </div>
+
+  <div class="article-footer-nav">
+    <a href="../index.html#projects" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Kembali ke Projects
+    </a>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p>&copy; 2026 Hadi Hasan Lubis.</p>
+    <p class="footer-tag">// trust, but verify</p>
+  </div>
+</footer>
+
+</body>
+</html>

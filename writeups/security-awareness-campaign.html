@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Awareness Campaign — Phishing Edition | Hadi Hasan Lubis</title>
+<meta name="description" content="Rancangan kampanye & materi edukasi Security Awareness karyawan bertema phishing — Hadi Hasan Lubis.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232dd4bf' d='M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  /* Scoped styles just for the poster mock inside this write-up */
+  .poster{
+    background: linear-gradient(160deg, #0d1b1a 0%, #08090c 60%);
+    border: 1px solid var(--border-strong); border-radius: 14px;
+    padding: 40px 36px; margin: 24px 0 32px; position: relative; overflow:hidden;
+  }
+  .poster::before{
+    content:''; position:absolute; top:-40px; right:-40px; width:180px; height:180px;
+    border-radius:50%; background: radial-gradient(circle, rgba(45,212,191,0.15), transparent 70%);
+  }
+  .poster-kicker{ font-family: var(--font-mono); color: var(--accent); font-size:.78rem; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+  .poster-headline{ font-family: var(--font-mono); font-size: clamp(1.4rem, 3vw, 2rem); font-weight:700; color:#fff; line-height:1.25; margin-bottom:18px; max-width: 520px; }
+  .poster-tips{ display:grid; grid-template-columns: repeat(2,1fr); gap: 14px; margin-top: 22px; position:relative; z-index:1; }
+  .poster-tip{ background: rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:14px 16px; }
+  .poster-tip .num{ font-family: var(--font-mono); color: var(--accent); font-size:.75rem; margin-bottom:6px; display:block; }
+  .poster-tip p{ font-size:.85rem; color: var(--text-dim); margin:0; }
+  .poster-footer{ margin-top:24px; font-family: var(--font-mono); font-size:.72rem; color: var(--text-faint); position:relative; z-index:1; }
+  @media (max-width: 560px){ .poster-tips{ grid-template-columns: 1fr; } }
+
+  .quiz-item{ background: var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:16px 18px; margin-bottom:12px; }
+  .quiz-item p.q{ color: var(--text); font-weight:600; font-size:.92rem; margin-bottom:8px; }
+  .quiz-item ul{ margin: 0 0 0 1.1em; }
+  .quiz-item li{ font-size:.86rem; }
+  .quiz-item .answer{ margin-top:8px; font-family: var(--font-mono); font-size:.76rem; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="article-topbar">
+  <div class="container">
+    <a href="../index.html#projects" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Kembali ke Projects
+    </a>
+    <span class="article-tag-pill">Security Awareness</span>
+  </div>
+</header>
+
+<main class="article-wrap">
+  <p class="article-eyebrow"><span class="bracket">[</span> Security Awareness <span class="bracket">]</span></p>
+  <h1 class="article-title">Security Awareness Campaign — "Spot The Phish"</h1>
+
+  <div class="article-meta">
+    <div class="meta-item"><span>Target Audiens</span>Seluruh Karyawan (Non-IT)</div>
+    <div class="meta-item"><span>Durasi Kampanye</span>4 Minggu</div>
+    <div class="meta-item"><span>Fokus Topik</span>Phishing &amp; Password Hygiene</div>
+    <div class="meta-item"><span>Channel</span>Email, Poster Digital, Micro-quiz</div>
+  </div>
+
+  <div class="article-body">
+
+    <div class="callout">
+      <strong>Kenapa topik ini:</strong> waktu belajar security, saya sadar kebanyakan orang fokus ke sisi
+      teknis doang — firewall, patching, deteksi — padahal celah paling gampang ditembus itu justru orangnya,
+      bukan sistemnya. Jadi saya coba rancang sendiri satu program awareness dari nol, buat latihan mikir
+      dari sisi "gimana caranya bikin orang awam nggak jadi korban", bukan cuma dari sisi teknis.
+    </div>
+
+    <h2>1. Latar Belakang &amp; Tujuan</h2>
+    <p>
+      Data yang sering dikutip bilang lebih dari 80% insiden keamanan itu berawal dari human error, dan
+      phishing jadi favorit karena murah dan gampang — tinggal kirim email, tunggu ada yang klik. Tujuan
+      kampanye ini bukan bikin semua orang jadi paham security, tapi lebih ke bikin refleks: liat email
+      aneh, curiga dulu sebelum klik, dan kalau kadung klik, berani lapor cepat — bukan diem-diem karena takut.
+    </p>
+
+    <h2>2. Rencana Kampanye</h2>
+    <p>Saya bagi 4 minggu, soalnya kalau langsung tembak training + kuis di minggu pertama, orang cuma
+    hafal jawaban sesaat, bukan beneran paham. Jadi urutannya sengaja dibuat: kenalin dulu, uji diam-diam,
+    baru edukasi berdasarkan hasil ujinya:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Minggu</th><th>Aktivitas</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Peluncuran kampanye + distribusi poster digital via email &amp; layar TV kantor.</td><td>Poster "Spot The Phish"</td></tr>
+          <tr><td>2</td><td>Simulasi phishing terkontrol (kirim email uji ke seluruh karyawan).</td><td>Laporan click-rate baseline</td></tr>
+          <tr><td>3</td><td>Micro-training 10 menit + kuis interaktif tentang hasil simulasi.</td><td>Kuis &amp; skor partisipasi</td></tr>
+          <tr><td>4</td><td>Rekap hasil, pengumuman "Most Improved Team", follow-up untuk yang masih klik.</td><td>Laporan efektivitas kampanye</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Contoh Materi Poster</h2>
+    <p>Ini bagian yang paling saya suka bikin. Saya coba bikin poster yang orang masih bisa nangkep
+    intinya walau cuma sempet ngelirik 3 detik pas lewat layar TV kantor atau scroll email — jadi nggak
+    saya jejalin paragraf panjang, cukup 4 poin yang paling sering kepake:</p>
+
+    <div class="poster">
+      <p class="poster-kicker">Security Awareness // Spot The Phish</p>
+      <h3 class="poster-headline">Sebelum klik link di email, cek 4 hal ini dulu.</h3>
+      <div class="poster-tips">
+        <div class="poster-tip"><span class="num">01</span><p>Cek alamat pengirim — bukan cuma nama tampilan, tapi domain aslinya.</p></div>
+        <div class="poster-tip"><span class="num">02</span><p>Waspadai kata "urgent", "segera", atau ancaman akun ditutup.</p></div>
+        <div class="poster-tip"><span class="num">03</span><p>Arahkan kursor ke link (jangan klik) untuk lihat URL tujuan sebenarnya.</p></div>
+        <div class="poster-tip"><span class="num">04</span><p>Ragu? Forward ke <strong style="color:#fff">security@company.com</strong> — jangan balas langsung.</p></div>
+      </div>
+      <p class="poster-footer">// Dilaporkan dalam 5 menit = dicegah sebelum menyebar.</p>
+    </div>
+
+    <h2>4. Contoh Kuis Micro-Training</h2>
+    <p>3 pertanyaan aja, sengaja nggak banyak — soalnya tujuannya bukan bikin orang belajar teori security,
+    tapi ngetes reaksi pertama mereka pas ketemu situasi mencurigakan. Kalau kuisnya kepanjangan, orang
+    kantor biasanya cuma asal jawab buat cepet kelar.</p>
+
+    <div class="quiz-item">
+      <p class="q">1. Email dari "IT-Support@compnay-helpdesk.com" minta reset password mendesak. Tindakan yang benar?</p>
+      <ul>
+        <li>A. Klik link dan reset segera agar akun tidak terkunci</li>
+        <li>B. Cek domain pengirim, laporkan ke security@company.com, jangan klik link</li>
+        <li>C. Balas email menanyakan apakah ini asli</li>
+      </ul>
+      <p class="answer">Jawaban: B — domain "compnay" adalah typo-squatting, indikasi kuat phishing.</p>
+    </div>
+
+    <div class="quiz-item">
+      <p class="q">2. Manakah tanda paling kuat sebuah email phishing?</p>
+      <ul>
+        <li>A. Menggunakan logo perusahaan</li>
+        <li>B. Ada tombol call-to-action</li>
+        <li>C. Mendesak tindakan segera dengan ancaman konsekuensi</li>
+      </ul>
+      <p class="answer">Jawaban: C — urgency &amp; ancaman adalah teknik social engineering klasik.</p>
+    </div>
+
+    <div class="quiz-item">
+      <p class="q">3. Kamu sudah tidak sengaja klik link phishing dan memasukkan password. Langkah pertama?</p>
+      <ul>
+        <li>A. Diamkan saja, mungkin tidak terjadi apa-apa</li>
+        <li>B. Segera lapor ke IT Security &amp; ganti password akun terkait</li>
+        <li>C. Hapus email tersebut dari inbox</li>
+      </ul>
+      <p class="answer">Jawaban: B — lapor cepat memperkecil window serangan bagi tim SOC untuk containment.</p>
+    </div>
+
+    <h2>5. Metrik Keberhasilan</h2>
+    <p>Ini target yang saya tetapkan buat ukur kampanyenya jalan atau cuma formalitas — angka pastinya
+    tentu beda-beda tiap organisasi, tapi arah target di bawah ini yang biasanya dipakai buat program
+    kayak gini:</p>
+    <ul>
+      <li><strong>Click-rate</strong> simulasi phishing turun dari baseline — target ≥ 30% di simulasi berikutnya.</li>
+      <li><strong>Report-rate</strong>, persentase karyawan yang lapor duluan ke IT Security — target naik ≥ 50%.</li>
+      <li><strong>Skor kuis</strong> rata-rata pasca-training — target ≥ 80% jawaban benar.</li>
+    </ul>
+    <p>
+      Yang paling saya anggap penting sebenarnya <strong>report-rate</strong>, bukan click-rate. Click-rate
+      0% itu nggak realistis, tapi kalau makin banyak orang berani lapor begitu sadar udah kena, tim security
+      dapet waktu lebih buat containment sebelum kejadian menyebar.
+    </p>
+
+  </div>
+
+  <div class="article-footer-nav">
+    <a href="../index.html#projects" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Kembali ke Projects
+    </a>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p>&copy; 2026 Hadi Hasan Lubis.</p>
+    <p class="footer-tag">// trust, but verify</p>
+  </div>
+</footer>
+
+</body>
+</html>

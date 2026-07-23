@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Configuration Review — EduTaniMas & SwanBag | Hadi Hasan Lubis</title>
+<meta name="description" content="Audit konfigurasi keamanan (security header) pada dua situs produksi nyata — EduTaniMas & SwanBag — beserta rekomendasi perbaikannya.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232dd4bf' d='M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="article-topbar">
+  <div class="container">
+    <a href="../index.html#projects" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Kembali ke Projects
+    </a>
+    <span class="article-tag-pill">Security Assessment</span>
+  </div>
+</header>
+
+<main class="article-wrap">
+  <p class="article-eyebrow"><span class="bracket">[</span> Live Assessment <span class="bracket">]</span></p>
+  <h1 class="article-title">Security Configuration Review — EduTaniMas &amp; SwanBag</h1>
+
+  <div class="article-meta">
+    <div class="meta-item"><span>Target</span>edutanimas.vercel.app, swanbag.vercel.app</div>
+    <div class="meta-item"><span>Tanggal Review</span>22 Juli 2026</div>
+    <div class="meta-item"><span>Metode</span>Header &amp; config inspection (passive)</div>
+    <div class="meta-item"><span>Status</span>2 temuan, remediasi siap pakai</div>
+  </div>
+
+  <div class="article-body">
+
+    <h2>Kenapa Situs Ini</h2>
+    <p>
+      EduTaniMas dan SwanBag adalah dua situs yang tim kami bangun sendiri — bukan sandbox atau
+      aplikasi latihan yang sengaja dibuat rentan. Karena keduanya milik sendiri, saya bisa langsung
+      melakukan review konfigurasi keamanan tanpa perlu izin tambahan dari pihak ketiga, dan hasilnya
+      bisa langsung diperbaiki di produksi.
+    </p>
+    <p>
+      Saya nggak asal klik-klik. Semua header di bawah saya ambil langsung dari response HTTP asli
+      lewat <code>fetch()</code> di console browser, bukan dari dokumentasi Vercel atau tebakan.
+    </p>
+
+    <h2>Cakupan &amp; Batasan</h2>
+    <p>
+      Dua situs ini adalah single-page app (React + Vite) yang di-hosting statis di Vercel — tidak ada
+      backend, form yang mengirim data ke server, autentikasi, atau proses transaksi (pemesanan produk
+      diarahkan ke WhatsApp/Shopee di luar situs). Jadi saya nggak melakukan pengujian seperti SQL
+      injection atau brute force login, karena permukaan serangannya memang tidak ada di sana.
+      Review ini fokus ke satu hal yang sering diabaikan tim non-security: <strong>konfigurasi header
+      HTTP</strong> dan bagaimana itu memengaruhi keamanan sisi klien.
+    </p>
+
+    <h2>Temuan</h2>
+
+    <h3>1. Security header dasar tidak diset</h3>
+    <p>
+      Kedua situs mengembalikan response tanpa <code>Content-Security-Policy</code>,
+      <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>,
+      <code>Strict-Transport-Security</code>, <code>Referrer-Policy</code>, maupun
+      <code>Permissions-Policy</code>. Ini konfigurasi default Vercel kalau tidak diatur manual — jadi
+      bukan salah developer, tapi memang belum ada yang mengurusnya.
+    </p>
+
+    <div class="evidence-block">
+      <pre>$ fetch(location.href).then(r => [...r.headers.entries()])
+
+accept-ranges:               bytes
+access-control-allow-origin: *
+cache-control:                public, max-age=0, must-revalidate
+content-type:                 text/html; charset=utf-8
+server:                        Vercel
+content-security-policy:      <span class="miss">— tidak ada —</span>
+x-frame-options:               <span class="miss">— tidak ada —</span>
+x-content-type-options:        <span class="miss">— tidak ada —</span>
+strict-transport-security:     <span class="miss">— tidak ada —</span>
+referrer-policy:                <span class="miss">— tidak ada —</span>
+permissions-policy:             <span class="miss">— tidak ada —</span></pre>
+    </div>
+
+    <div class="evidence-img-wrap">
+      <img src="../assets/header-audit-swanbag.png" alt="DevTools console swanbag.vercel.app menampilkan response header tanpa Content-Security-Policy, X-Frame-Options, dsb">
+    </div>
+    <p class="evidence-caption">Screenshot asli — DevTools console di swanbag.vercel.app, header security dasar nggak ada satu pun.</p>
+
+    <table>
+      <thead><tr><th>Severity</th><th>Dampak</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-low">Low</span></td>
+          <td>Untuk situs informasi statis seperti ini, dampak langsungnya kecil karena tidak ada
+              data sensitif yang diproses. Tapi ini utang teknis — begitu ada form pendaftaran atau
+              fitur login ditambahkan nanti, gap ini langsung jadi lebih berarti.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2. Bisa di-iframe situs lain (clickjacking exposure)</h3>
+    <p>
+      Karena tidak ada <code>X-Frame-Options</code> atau <code>frame-ancestors</code> di CSP, siapa
+      pun bisa menaruh EduTaniMas atau SwanBag di dalam iframe pada domain lain. Kalau nanti ada
+      tombol aksi (misal form pendaftaran sekolah), ini membuka celah UI redress — pengguna mengklik
+      sesuatu yang terlihat aman, padahal sebenarnya mengklik elemen dari situs yang di-frame.
+    </p>
+    <table>
+      <thead><tr><th>Severity</th><th>Dampak</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-low">Low</span></td>
+          <td>Saat ini situs murni informasi, jadi risiko nyata masih kecil. Statusnya lebih ke
+              "pintu yang belum dikunci" — belum ada yang masuk lewat situ, tapi kuncinya memang
+              belum dipasang.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3. Tidak ada robots.txt, semua path balas 200</h3>
+    <p>
+      Ini bukan celah keamanan, tapi tetap saya catat: karena SPA di Vercel biasanya di-set rewrite
+      semua path ke <code>index.html</code>, request ke path apa pun (termasuk yang nggak ada)
+      balas status 200 alih-alih 404. Efeknya cuma ke SEO/monitoring, bukan ke data, jadi saya
+      taruh sebagai <span class="badge badge-low">Informational</span>, bukan temuan keamanan.
+    </p>
+
+    <h2>Rekomendasi &amp; Remediasi</h2>
+    <p>
+      Perbaikannya nggak perlu ubah kode aplikasi sama sekali — cukup satu file konfigurasi di root
+      repo, karena Vercel bisa membaca header custom dari <code>vercel.json</code>. Ini yang saya
+      siapkan, tinggal disesuaikan lagi kalau nanti ada domain/CDN pihak ketiga yang perlu di-whitelist:
+    </p>
+
+    <div class="code-block">
+      <span class="cb-label">vercel.json</span>
+      <pre>{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none';"
+        }
+      ]
+    }
+  ]
+}</pre>
+    </div>
+
+    <p>
+      Sengaja saya kasih <code>style-src 'self' 'unsafe-inline'</code> dulu, bukan versi paling
+      strict — soalnya Vite/React sering nyisipin inline style, dan CSP yang terlalu ketat tanpa
+      dites dulu bisa bikin tampilan situs berantakan tanpa error yang jelas di console. Lebih aman
+      dites di preview deployment Vercel dulu sebelum masuk production, baru diperketat lagi kalau
+      semua fitur masih jalan normal.
+    </p>
+
+    <h2>Cara Verifikasi</h2>
+    <p>Setelah file di atas di-deploy, tinggal cek ulang dengan cara yang sama seperti saya audit:</p>
+    <ul>
+      <li>Buka DevTools → tab Network → refresh halaman → cek response header di request dokumen utamanya.</li>
+      <li>Atau lebih cepat, jalankan <code>curl -I https://nama-situs.vercel.app</code> dari terminal.</li>
+      <li>Untuk laporan visual, situs seperti securityheaders.com bisa dipakai buat dapat skor A–F sebagai pembanding sebelum/sesudah.</li>
+    </ul>
+
+    <h2>Kenapa Ini Penting Dicatat di Portfolio</h2>
+    <p>
+      Temuan di sini kecil kalau dilihat dari severity-nya, dan saya nggak mau melebih-lebihkan.
+      Tapi justru itu yang menurut saya menunjukkan cara kerja yang benar: nggak semua yang ditemukan
+      security review itu harus "Critical" biar kelihatan keren. Kadang kerjaan yang paling berdampak
+      itu simpel — satu file konfigurasi yang, begitu situs ini dipakai serius (misal untuk
+      pendaftaran sekolah beneran), langsung menutup celah sebelum jadi masalah nyata.
+    </p>
+
+  </div>
+
+  <div class="article-footer-nav">
+    <a href="../index.html#projects" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Kembali ke Projects
+    </a>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p>&copy; 2026 Hadi Hasan Lubis.</p>
+    <p class="footer-tag">// trust, but verify</p>
+  </div>
+</footer>
+
+</body>
+</html>
